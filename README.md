@@ -3,3 +3,4 @@
 按作业编号整理各次实践报告。
 
 - [实践课 2：组织建仓与 Pi Agent 源码分析](02-Pi-Agent-fork/README.md)
+- [实践课 3：Pi Agent 源码安装与本地编译](03-Pi-Agent-source-build/README.md)
