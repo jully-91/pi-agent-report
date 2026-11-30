@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- 由 Microsoft Visio, SVG Export 生成 figure-1-read-sequence.svg 图1 浅紫色预览 -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ev="http://www.w3.org/2001/xml-events"
+		xmlns:v="http://schemas.microsoft.com/visio/2003/SVGExtensions/" width="12.2in" height="11.8in"
+		viewBox="0 798.18 878.4 849.6" xml:space="preserve" color-interpolation-filters="sRGB" class="st24">
+	<v:documentProperties v:langID="2052" v:metric="true" v:viewMarkup="false"/>
+
+	<style type="text/css">
+	<![CDATA[
+		.st1 {fill:#ffffff;stroke:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:0.75}
+		.st2 {fill:#f9f6fd;stroke:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:0.75}
+		.st3 {fill:#e2d5f4;stroke:#ab87d4;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.4}
+		.st4 {fill:#4b3570;font-family:宋体;font-size:1.24999em;font-weight:bold}
+		.st5 {stroke:#6e5891;stroke-dasharray:12.6,9;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+		.st6 {fill:#ebe1f8;stroke:#ab87d4;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.4}
+		.st7 {fill:#dac9f0;stroke:#ab87d4;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.4}
+		.st8 {fill:#4b3570;font-family:微软雅黑;font-size:1.24999em;font-weight:bold}
+		.st9 {font-family:宋体;font-size:1em}
+		.st10 {fill:#e7dbf7;stroke:#ab87d4;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.4}
+		.st11 {font-size:1em}
+		.st12 {font-family:微软雅黑;font-size:1em}
+		.st13 {font-family:Times New Roman;font-size:1em;font-weight:normal}
+		.st14 {fill:#decff3;stroke:#ab87d4;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.4}
+		.st15 {marker-end:url(#mrkr4-50);stroke:#5c3e91;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+		.st16 {fill:#5c3e91;fill-opacity:1;stroke:#5c3e91;stroke-opacity:1;stroke-width:0.41666666666667}
+		.st17 {fill:#4b3570;font-family:宋体;font-size:1.16666em}
+		.st18 {fill:#4b3570;font-family:微软雅黑;font-size:1.16666em}
+		.st19 {marker-end:url(#mrkr4-50);stroke:#5c3e91;stroke-dasharray:12.6,9;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+		.st20 {stroke:#5c3e91;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+		.st21 {fill:#ece2f8;stroke:#ab87d4;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.4}
+		.st22 {fill:#4b3570;font-family:微软雅黑;font-size:1.04166em}
+		.st23 {fill:#4b3570;font-family:微软雅黑;font-size:1.10001em}
+		.st24 {fill:none;fill-rule:evenodd;font-size:12px;overflow:visible;stroke-linecap:square;stroke-miterlimit:3}
+	]]>
+	</style>
+
+	<defs id="Markers">
+		<g id="lend4">
+			<path d="M 2 1 L 0 0 L 2 -1 L 2 1 " style="stroke:none"/>
+		</g>
+		<marker id="mrkr4-50" class="st16" v:arrowType="4" v:arrowSize="2" v:setback="4.8" refX="-4.8" orient="auto"
+				markerUnits="strokeWidth" overflow="visible">
+			<use xlink:href="#lend4" transform="scale(-2.4,-2.4) "/>
+		</marker>
+	</defs>
+	<g v:mID="0" v:index="1" v:groupContext="foregroundPage">
+		<title>图1 浅紫色预览</title>
+		<v:pageProperties v:drawingScale="0.0393701" v:pageScale="0.0393701" v:drawingUnits="24" v:shadowOffsetX="8.50394"
+				v:shadowOffsetY="-8.50394"/>
+		<g id="shape1-1" v:mID="1" v:groupContext="shape">
+			<title>工作表.1</title>
+			<rect x="0" y="798.18" width="878.4" height="849.6" class="st1"/>
+		</g>
+		<g id="shape2-3" v:mID="2" v:groupContext="shape" transform="translate(18,-538.583)">
+			<title>工作表.2</title>
+			<rect x="0" y="1415.22" width="852.48" height="232.56" class="st2"/>
+		</g>
+		<g id="shape3-5" v:mID="3" v:groupContext="shape" transform="translate(12.96,-334.8)">
+			<title>工作表.3</title>
+			<rect x="0" y="1438.98" width="852.48" height="208.8" class="st1"/>
+		</g>
+		<g id="shape4-7" v:mID="4" v:groupContext="shape" transform="translate(12.96,-45.36)">
+			<title>工作表.4</title>
+			<rect x="0" y="1358.34" width="852.48" height="289.44" class="st2"/>
+		</g>
+		<g id="shape5-9" v:mID="5" v:groupContext="shape" transform="translate(11.52,-775.44)">
+			<title>工作表.5</title>
+			<desc>用户</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="74.88" cy="1621.86" width="149.76" height="51.84"/>
+			<rect x="0" y="1595.94" width="149.76" height="51.84" class="st3"/>
+			<text x="59.82" y="1626.8" class="st4" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>用户</text>		</g>
+		<g id="shape6-12" v:mID="6" v:groupContext="shape" transform="translate(1734.18,873.06) rotate(90)">
+			<title>工作表.6</title>
+			<path d="M0 1647.78 L720.72 1647.78" class="st5"/>
+		</g>
+		<g id="shape7-15" v:mID="7" v:groupContext="shape" transform="translate(180.72,-775.44)">
+			<title>工作表.7</title>
+			<desc>交互与会话层</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="74.88" cy="1621.86" width="149.76" height="51.84"/>
+			<rect x="0" y="1595.94" width="149.76" height="51.84" class="st6"/>
+			<text x="29.7" y="1626.8" class="st4" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>交互与会话层</text>		</g>
+		<g id="shape8-18" v:mID="8" v:groupContext="shape" transform="translate(1903.38,873.06) rotate(90)">
+			<title>工作表.8</title>
+			<path d="M0 1647.78 L720.72 1647.78" class="st5"/>
+		</g>
+		<g id="shape9-21" v:mID="9" v:groupContext="shape" transform="translate(353.52,-775.44)">
+			<title>工作表.9</title>
+			<desc>Agent 执行层</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="74.88" cy="1621.86" width="149.76" height="51.84"/>
+			<rect x="0" y="1595.94" width="149.76" height="51.84" class="st7"/>
+			<text x="27.1" y="1626.8" class="st8" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>Agent <tspan
+						class="st9">执行层</tspan></text>		</g>
+		<g id="shape10-25" v:mID="10" v:groupContext="shape" transform="translate(2076.18,873.06) rotate(90)">
+			<title>工作表.10</title>
+			<path d="M0 1647.78 L720.72 1647.78" class="st5"/>
+		</g>
+		<g id="shape11-28" v:mID="11" v:groupContext="shape" transform="translate(533.52,-775.44)">
+			<title>工作表.11</title>
+			<desc>模型请求层 适配器 ↔ 远端模型</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="74.88" cy="1621.86" width="149.76" height="51.84"/>
+			<rect x="0" y="1595.94" width="149.76" height="51.84" class="st10"/>
+			<text x="37.23" y="1616.92" class="st4" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>模型请求层<v:newlineChar/><tspan
+						x="10.21" dy="1.317em" class="st11">适配器</tspan><tspan class="st12"> </tspan><tspan class="st13">↔</tspan><tspan
+						class="st12"> </tspan>远端模型</text>		</g>
+		<g id="shape12-35" v:mID="12" v:groupContext="shape" transform="translate(2256.18,873.06) rotate(90)">
+			<title>工作表.12</title>
+			<path d="M0 1647.78 L720.72 1647.78" class="st5"/>
+		</g>
+		<g id="shape13-38" v:mID="13" v:groupContext="shape" transform="translate(713.52,-775.44)">
+			<title>工作表.13</title>
+			<desc>read 工具</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="74.88" cy="1621.86" width="149.76" height="51.84"/>
+			<rect x="0" y="1595.94" width="149.76" height="51.84" class="st14"/>
+			<text x="40.73" y="1626.8" class="st8" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>read <tspan
+						class="st9">工具</tspan></text>		</g>
+		<g id="shape14-42" v:mID="14" v:groupContext="shape" transform="translate(2436.18,873.06) rotate(90)">
+			<title>工作表.14</title>
+			<path d="M0 1647.78 L720.72 1647.78" class="st5"/>
+		</g>
+		<g id="shape15-45" v:mID="15" v:groupContext="shape" transform="translate(91.8,-716.04)">
+			<title>工作表.15</title>
+			<path d="M0 1647.78 L160.56 1647.78" class="st15"/>
+		</g>
+		<g id="shape16-51" v:mID="16" v:groupContext="shape" transform="translate(96.2787,-720.221)">
+			<title>工作表.16</title>
+			<desc>提交读取指令</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="73.8" cy="1632.3" width="147.6" height="30.96"/>
+			<rect x="0" y="1616.82" width="147.6" height="30.96" class="st1"/>
+			<text x="31.8" y="1636.91" class="st17" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>提交读取指令</text>		</g>
+		<g id="shape17-54" v:mID="17" v:groupContext="shape" transform="translate(255.6,-682.56)">
+			<title>工作表.17</title>
+			<path d="M0 1647.78 L164.16 1647.78" class="st15"/>
+		</g>
+		<g id="shape18-59" v:mID="18" v:groupContext="shape" transform="translate(261,-685.08)">
+			<title>工作表.18</title>
+			<desc>onSubmit → prompt()</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="81" cy="1632.3" width="162" height="30.96"/>
+			<rect x="0" y="1616.82" width="162" height="30.96" class="st1"/>
+			<text x="7.33" y="1636.91" class="st18" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>onSubmit <tspan
+						class="st9">→</tspan> prompt()</text>		</g>
+		<g id="shape19-63" v:mID="19" v:groupContext="shape" transform="translate(428.4,-619.2)">
+			<title>工作表.19</title>
+			<path d="M0 1647.78 L171.36 1647.78" class="st15"/>
+		</g>
+		<g id="shape20-68" v:mID="20" v:groupContext="shape" transform="translate(435.6,-621.72)">
+			<title>工作表.20</title>
+			<desc>首次请求模型</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="82.8" cy="1632.3" width="165.6" height="30.96"/>
+			<rect x="0" y="1616.82" width="165.6" height="30.96" class="st1"/>
+			<text x="40.8" y="1636.91" class="st17" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>首次请求模型</text>		</g>
+		<g id="shape21-71" v:mID="21" v:groupContext="shape" transform="translate(608.4,2739.72) rotate(180)">
+			<title>工作表.21</title>
+			<path d="M0 1647.78 L171.36 1647.78" class="st19"/>
+		</g>
+		<g id="shape22-76" v:mID="22" v:groupContext="shape" transform="translate(435.6,-558.36)">
+			<title>工作表.22</title>
+			<desc>toolCallread(path)</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="82.8" cy="1632.3" width="165.6" height="30.96"/>
+			<rect x="0" y="1616.82" width="165.6" height="30.96" class="st1"/>
+			<text x="15.23" y="1636.91" class="st18" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>toolCall<tspan
+						class="st9">：</tspan>read(path)</text>		</g>
+		<g id="shape23-80" v:mID="23" v:groupContext="shape" transform="translate(428.4,-492.48)">
+			<title>工作表.23</title>
+			<path d="M0 1647.78 L351.36 1647.78" class="st15"/>
+		</g>
+		<g id="shape24-85" v:mID="24" v:groupContext="shape" transform="translate(482.4,-495)">
+			<title>工作表.24</title>
+			<desc>executeToolCalls → execute()</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="126" cy="1632.3" width="252" height="30.96"/>
+			<rect x="0" y="1616.82" width="252" height="30.96" class="st1"/>
+			<text x="28.1" y="1636.91" class="st18" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>executeToolCalls <tspan
+						class="st9">→</tspan> execute()</text>		</g>
+		<g id="shape25-89" v:mID="25" v:groupContext="shape" transform="translate(788.4,-444.96)">
+			<title>工作表.25</title>
+			<path d="M0 1647.78 L50.4 1647.78" class="st20"/>
+		</g>
+		<g id="shape26-92" v:mID="26" v:groupContext="shape" transform="translate(2486.58,1202.82) rotate(90)">
+			<title>工作表.26</title>
+			<path d="M0 1647.78 L19.44 1647.78" class="st20"/>
+		</g>
+		<g id="shape27-95" v:mID="27" v:groupContext="shape" transform="translate(838.8,2870.04) rotate(180)">
+			<title>工作表.27</title>
+			<path d="M0 1647.78 L41.76 1647.78" class="st15"/>
+		</g>
+		<g id="shape28-100" v:mID="28" v:groupContext="shape" transform="translate(624.24,-425.52)">
+			<title>工作表.28</title>
+			<desc>fs/promises.readFile() 返回 Buffer</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="82.8" cy="1621.86" width="165.6" height="51.84"/>
+			<rect x="0" y="1595.94" width="165.6" height="51.84" class="st21"/>
+			<text x="18.61" y="1617.38" class="st22" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>fs/promises.readFile()<v:newlineChar/><tspan
+						x="50.41" dy="1.287em" class="st9">返回</tspan> Buffer</text>		</g>
+		<g id="shape29-104" v:mID="29" v:groupContext="shape" transform="translate(788.4,2906.76) rotate(180)">
+			<title>工作表.29</title>
+			<path d="M0 1647.78 L351.36 1647.78" class="st19"/>
+		</g>
+		<g id="shape30-109" v:mID="30" v:groupContext="shape" transform="translate(496.8,-391.32)">
+			<title>工作表.30</title>
+			<desc>toolResult文件两行文本</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="111.6" cy="1632.3" width="223.2" height="30.96"/>
+			<rect x="0" y="1616.82" width="223.2" height="30.96" class="st1"/>
+			<text x="28.66" y="1636.91" class="st18" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>toolResult<tspan
+						class="st9">：</tspan><tspan class="st9">文件两行文本</tspan></text>		</g>
+		<g id="shape31-114" v:mID="31" v:groupContext="shape" transform="translate(341.28,-330.12)">
+			<title>工作表.31</title>
+			<desc>messages.push(result)</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="87.12" cy="1631.58" width="174.24" height="32.4"/>
+			<rect x="0" y="1615.38" width="174.24" height="32.4" class="st21"/>
+			<text x="17.41" y="1635.54" class="st23" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>messages.push(result)</text>		</g>
+		<g id="shape32-117" v:mID="32" v:groupContext="shape" transform="translate(428.4,-280.08)">
+			<title>工作表.32</title>
+			<path d="M0 1647.78 L171.36 1647.78" class="st15"/>
+		</g>
+		<g id="shape33-122" v:mID="33" v:groupContext="shape" transform="translate(435.6,-282.6)">
+			<title>工作表.33</title>
+			<desc>再次请求模型</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="82.8" cy="1632.3" width="165.6" height="30.96"/>
+			<rect x="0" y="1616.82" width="165.6" height="30.96" class="st1"/>
+			<text x="40.8" y="1636.91" class="st17" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>再次请求模型</text>		</g>
+		<g id="shape34-125" v:mID="34" v:groupContext="shape" transform="translate(608.4,3078.84) rotate(180)">
+			<title>工作表.34</title>
+			<path d="M0 1647.78 L171.36 1647.78" class="st19"/>
+		</g>
+		<g id="shape35-130" v:mID="35" v:groupContext="shape" transform="translate(444.6,-219.24)">
+			<title>工作表.35</title>
+			<desc>返回最终回答</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="73.8" cy="1632.3" width="147.6" height="30.96"/>
+			<rect x="0" y="1616.82" width="147.6" height="30.96" class="st1"/>
+			<text x="31.8" y="1636.91" class="st17" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>返回最终回答</text>		</g>
+		<g id="shape36-133" v:mID="36" v:groupContext="shape" transform="translate(428.4,3142.2) rotate(180)">
+			<title>工作表.36</title>
+			<path d="M0 1647.78 L164.16 1647.78" class="st19"/>
+		</g>
+		<g id="shape37-138" v:mID="37" v:groupContext="shape" transform="translate(257.4,-155.88)">
+			<title>工作表.37</title>
+			<desc>message_update / end</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="84.6" cy="1632.3" width="169.2" height="30.96"/>
+			<rect x="0" y="1616.82" width="169.2" height="30.96" class="st1"/>
+			<text x="8.53" y="1636.5" class="st18" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>message_update / end</text>		</g>
+		<g id="shape38-141" v:mID="38" v:groupContext="shape" transform="translate(255.6,3205.56) rotate(180)">
+			<title>工作表.38</title>
+			<path d="M0 1647.78 L160.56 1647.78" class="st19"/>
+		</g>
+		<g id="shape39-146" v:mID="39" v:groupContext="shape" transform="translate(93.6,-92.52)">
+			<title>工作表.39</title>
+			<desc>显示最终回复</desc>
+			<v:textBlock v:margins="rect(4,4,4,4)" v:tabSpace="42.5197"/>
+			<v:textRect cx="77.4" cy="1632.3" width="154.8" height="30.96"/>
+			<rect x="0" y="1616.82" width="154.8" height="30.96" class="st1"/>
+			<text x="35.4" y="1636.91" class="st17" v:langID="2052"><v:paragraph v:horizAlign="1"/><v:tabList/>显示最终回复</text>		</g>
+	</g>
+</svg>
