@@ -1,127 +1,215 @@
 # 实践课 2：小组组织建仓与 Pi Agent 源码分析
 
-本报告以小组仓库 `liushuchang1/pi-hunnu-2026` 的提交 `71dca871bc80b6bc97be37f0ca3189399d651fff` 为分析版本。构建顺序、模块功能和依赖关系依据该版本的 `package.json`、模块说明及源码整理；构建过程的描述是静态分析，并非本机运行构建的结果。
+## 基本信息
 
-## 1. 基本信息与源码获取
+| 项目 | 内容 |
+| --- | --- |
+| 姓名、学号 | 周姝奕；202430224079 |
+| GitHub 登录名 | `jully-91` |
+| 作业说明 | [实践课 2：小组组织建仓与 Pi Agent 源码阅读](https://github.com/hunnuOpenSourceSoftware2026/assignments/blob/main/practice/02-Pi-Agent-fork.md) |
+| 小组代码仓库 | [liushuchang1/pi-hunnu-2026](https://github.com/liushuchang1/pi-hunnu-2026) |
+| 实际 clone 地址 | https://github.com/liushuchang1/pi-hunnu-2026.git |
+| 个人报告仓库 | [jully-91/pi-agent-report](https://github.com/jully-91/pi-agent-report) |
+| 本地源码目录 | `D:\pi-agent\pi-hunnu-2026-new` |
+| 分支与提交 | `main`；`e882a42a6f6f5793922d4803384f80d2429ceba4` |
+| 分析版本 | Pi `1.5.2` |
 
-- GitHub 登录名：`jully-91`
-- 小组组织仓库：https://github.com/liushuchang1/pi-hunnu-2026
-- 实际 clone 地址：`https://github.com/liushuchang1/pi-hunnu-2026.git`
-- 本地目录：`D:\pi-agent\pi-hunnu-2026`
-- 当前分支：`main`
-- 本地分析所用提交：`71dca871bc80b6bc97be37f0ca3189399d651fff`
-- 个人报告仓库：[jully-91/pi-agent-report](https://github.com/jully-91/pi-agent-report)
+本报告按作业的任务一、二、三整理。模块功能、构建顺序和直接依赖依据上述提交的文档、`package.json` 与源码分析；构建产物是根据脚本和配置判断，实践课 2 没有执行 `npm run build`。
 
-### 1.1 小组组织仓库
+## 任务一：组长将课程仓库 Fork 到小组组织
 
-截图显示仓库位于小组组织 `liushuchang1`，名称为 `pi-hunnu-2026`。页面显示的上游名称为 `earendil-works/pi`；仅凭这张页面截图，无法确认建仓时是否从课程仓库的 Fork 页面进入，这一点需要由负责建仓的组长核对。
+### 1.1 小组仓库与 Fork 来源
 
-![小组组织内的代码仓库](images/S0-organization-repo.png)
+小组仓库页面显示仓库名为 `liushuchang1/pi-hunnu-2026`，并明确标注 `forked from hunnuOpenSourceSoftware2026/pi-hunnu-2026`。
 
-### 1.2 本人克隆后的仓库信息
+![小组仓库页面：显示仓库名称与课程仓库 Fork 来源](images/S0-organization-repo.png)
 
-我在 `D:\pi-agent\pi-hunnu-2026` 检查了工作目录、`git remote -v`、当前分支、完整提交编号和 `git status --short`。截图中 `origin` 指向小组组织仓库，分支为 `main`，状态命令没有列出改动。报告中记录的完整提交编号与截图一致。提交 Issue 时，实际 clone 地址须以普通 URL 文本写出：
+## 任务二：下载小组仓库源码并核对版本
 
-https://github.com/liushuchang1/pi-hunnu-2026.git
+### 2.1 克隆地址与命令说明
 
-![S1：本地目录、origin、分支、提交编号与工作区状态](images/S1-repository-info.png)
+本机已将源码克隆到 `D:\pi-agent\pi-hunnu-2026-new`。以下命令用于**在空目录复现**同样的克隆位置；现有目录已经存在，不应在其中再次执行 `git clone`。由于没有保存克隆时的终端记录，这里不把下面的示例写成当时逐字执行的命令。
 
-### 1.3 本地源码目录
+```bash
+cd /d/pi-agent
+git clone --branch main https://github.com/liushuchang1/pi-hunnu-2026.git pi-hunnu-2026-new
+cd pi-hunnu-2026-new
+```
 
-本地根目录有 `package.json`、`packages/` 等文件和文件夹；`packages/` 下的目录见第二张图。后面的构建顺序和模块表以本地这个提交为准。
+`git clone --branch main` 从小组仓库下载 `main` 分支；最后的 `pi-hunnu-2026-new` 指定新建的本地文件夹名。`cd` 进入仓库根目录，后续核对命令在此运行。
 
-![本地源码根目录](images/S2-local-repo-root.png)
+### 2.2 本机实际核对命令与结果
 
-![本地 packages 目录与当前模块名称](images/S3-packages-tree.png)
+本次 Git Bash 截图记录了以下命令：
 
-## 2. 模块分析
+```bash
+pwd
+git remote -v
+git branch --show-current
+git rev-parse HEAD
+git status --short
+```
 
-### 2.1 根目录构建顺序
+| 命令 | 检查内容 | 本次结果 |
+| --- | --- | --- |
+| `pwd` | 当前工作目录 | `/d/pi-agent/pi-hunnu-2026-new` |
+| `git remote -v` | 源码远端地址 | `origin` 的 fetch、push 均指向小组仓库 |
+| `git branch --show-current` | 当前分支 | `main` |
+| `git rev-parse HEAD` | 当前提交的完整编号 | `e882a42a6f6f5793922d4803384f80d2429ceba4` |
+| `git status --short` | 未提交改动 | 没有输出，表示截图时工作区干净 |
 
-根目录 `package.json` 的 `workspaces` 包含 `packages/*` 及部分嵌套包；其 `build` 脚本按以下顺序执行各包的 `npm run build`：
+截图同时显示了当前目录、远端、分支和完整提交编号，满足作业的 S1 证据要求。提交课程 Issue 时，应把上表的实际 clone 地址作为普通 URL 文本贴出。
 
-`chord → tui → telemetry → ai → agent → session-backends/sqlite-node → protocol → client → server → coding-agent`
+![S1：本地目录、origin、main 分支、完整提交编号与工作区状态](images/S1-repository-info.png)
 
-这些包的 TypeScript 构建配置主要是各自的 `tsconfig.build.json`，继承根目录的 `tsconfig.base.json`，把 `src/` 编译到各包的 `dist/`。根配置启用类型声明和源码映射；具体输出以各包脚本为准。根目录还另有 `build:offline`，与普通 `build` 的主要区别是 `ai` 使用 `build:offline`，跳过在线模型生成步骤。
+### 2.3 本地源码目录
 
-### 2.2 模块分析表
+仓库根目录包含 `package.json`、`package-lock.json` 和 `packages/` 等文件与目录。`packages/` 下共有 12 个顶层子目录：老师列出的 11 个构建模块均在其中，另有评估包 `evals`。根目录与子目录截图均来自上述新版克隆。
 
-下表的“直接依赖”取自对应包 `package.json` 的 `dependencies`；开发依赖单独标注。`tsgo` 行的主要构建产物是 `dist/` 下的 JavaScript、类型声明和映射文件。
+![S2：新版源码根目录](images/S2-local-repo-root.png)
 
-| 当前模块 | 主要功能 | 本模块 `build` 与产物 | 直接依赖的内部包 | 依据 |
+![S3：新版 packages 目录及模块名称](images/S3-packages-tree.png)
+
+## 任务三：分析子模块功能与依赖关系
+
+### 3.1 构建顺序与分析口径
+
+#### 3.1.1 根目录的构建顺序
+
+根目录 `package.json` 的 `scripts.build` 按下列顺序进入 **11 个包**，分别执行各包的 `npm run build`：
+
+```text
+telemetry → schema → chord → tui → codemode → mcp → ai → durable → env → agent → coding-agent
+```
+
+**先构建不等于直接依赖**，实际依赖以各包的 `package.json` 为准。
+
+#### 3.1.2 与教师清单的差异
+
+| 对比范围 | 数量 | 说明 |
+| --- | ---: | --- |
+| 教师任务三列出的模块 | 11 | 在本地版本中全部存在。 |
+| 本地 `packages/` 的顶层目录 | 12 | 比教师清单多一个 `evals`。 |
+| 根目录普通 `build` 涉及的包 | 11 | `evals` 没有 `build` 脚本，也未被根脚本调用。 |
+
+因此，**表格和依赖图展示实际存在的 12 个目录**；其中 `evals` 作为评估与测试包单独标注，不计入普通构建顺序。
+
+#### 3.1.3 依赖与构建产物的统计口径
+
+- **运行依赖：** 前 11 个构建包只统计各自 `package.json` 的 `dependencies` 中指向本仓库的包。
+- **开发依赖：** `evals` 在 `devDependencies` 中引用 `ai` 和 `coding-agent`，在表格与图中单独标识。
+- **构建产物：** 普通的 `tsc -p tsconfig.build.json` 按子包配置把 `src/` 编译到 `dist/`；根目录 `tsconfig.base.json` 提供共同选项。`ai` 和 `coding-agent` 还有各自脚本规定的额外步骤。
+- **验证范围：** 这里根据脚本、配置与源码分析产物；新版实际构建结果留待验证。
+
+### 3.2 十二个目录的功能、构建和依赖
+
+| 子文件夹 | 代码主要实现什么功能 | 本模块 `build` 执行什么、生成什么 | 直接依赖的内部模块 | 依据文件或代码位置 |
 | --- | --- | --- | --- | --- |
-| `telemetry` | 提供遥测上下文、跨度接口与类型化 schema 工具，不绑定特定监控后端。 | `tsgo -p tsconfig.build.json`；生成 `dist/`。 | 无 | `packages/telemetry/README.md`、`package.json`、`tsconfig.build.json` |
-| `chord` | 提供插件组合、服务、复制状态和远程服务边界。 | `tsgo -p tsconfig.build.json`；生成 `dist/`。 | 无 | `packages/chord/README.md`、`package.json`、`src/index.ts` |
-| `tui` | 提供终端界面组件和差量渲染，供交互式命令行使用。 | `tsgo -p tsconfig.build.json`；生成 `dist/`。 | 无 | `packages/tui/README.md`、`package.json`、`src/index.ts` |
-| `ai` | 封装多模型和提供方的 LLM 接口、认证、用量统计等。 | 先生成模型数据，再校验、编译，并复制提供方数据到 `dist/providers/data`。 | `telemetry` | `packages/ai/README.md`、`package.json`、`tsconfig.build.json` |
-| `agent` | 实现带状态、工具调用、事件流和会话能力的通用 Agent 核心。 | `tsgo -p tsconfig.build.json`；生成 `dist/`。 | `chord`、`ai`、`telemetry` | `packages/agent/README.md`、`package.json`、`src/index.ts` |
-| `session-backends/sqlite-node` | 为 Agent 会话提供 Node SQLite 存储后端。 | `tsgo` 编译到 `dist/`，再复制 SQLite migration 文件。 | `ai`、`agent` | `packages/session-backends/sqlite-node/README.md`、`package.json`、`scripts/copy-migrations.mjs` |
-| `protocol` | 定义远程会话的路由信封、CBOR 编码和字节流分帧。 | `tsgo -p tsconfig.build.json`；生成 `dist/`。 | `chord` | `packages/protocol/README.md`、`package.json`、`src/index.ts` |
-| `client` | 提供基于协议的远程 Pi 客户端及可替换的字节传输接口。 | `tsgo -p tsconfig.build.json`；生成 `dist/`。 | `chord`、`protocol` | `packages/client/README.md`、`package.json`、`src/index.ts` |
-| `server` | 提供实验性服务端，实现会话路由与多端连接。 | `tsgo -p tsconfig.build.json`；生成 `dist/`。 | `chord`、`agent`、`protocol` | `packages/server/README.md`、`package.json`、`src/index.ts` |
-| `coding-agent` | 提供面向编程任务的 CLI、工具、会话管理和交互模式。 | 先编译与复制资源，再用 `esbuild` 在 `dist/bundle/` 生成打包入口。 | 运行依赖：`chord`、`agent`、`ai`、`tui`；开发依赖：`client`、`protocol`、`server` | `packages/coding-agent/README.md`、`package.json`、`tsconfig.build.json`、`scripts/build-coding-agent-bundle.mjs` |
-| `evals` | 放置评估运行与测试工具。 | 没有 `build` 脚本；有 `eval`、`test` 脚本，也不在根目录 `build` 顺序中。 | 无运行依赖；开发依赖：`ai`、`coding-agent` | `packages/evals/package.json`、`scripts/run-evals.mjs` |
+| `telemetry` | 提供不绑定特定监控后端的追踪、指标和遥测上下文接口。 | `tsc -p tsconfig.build.json`；编译 `src/` 到 `dist/`。 | 无 | `packages/telemetry/README.md`、`package.json`、`src/index.ts` |
+| `schema` | 构造并校验 JSON Schema，在不使用 `eval` 的情况下编译验证函数。 | `tsc -p tsconfig.build.json`；生成 `dist/`。 | 无 | `packages/schema/README.md`、`package.json`、`src/index.ts` |
+| `chord` | 提供跨进程对象、契约、状态文档、链接和插件运行框架。 | `tsc -p tsconfig.build.json`；生成 `dist/`。 | `schema`、`telemetry` | `packages/chord/README.md`、`package.json`、`src/index.ts` |
+| `tui` | 提供终端界面组件及差量渲染。 | `tsc -p tsconfig.build.json`；生成 `dist/`；平台原生构建是单独脚本。 | 无 | `packages/tui/README.md`、`package.json`、`src/tui-main-screen.ts` |
+| `codemode` | 在受限的 QuickJS 环境执行模型编写的 JavaScript，只开放注入的工具。 | `tsc -p tsconfig.build.json`；生成 `dist/`。 | 无 | `packages/codemode/README.md`、`package.json`、`src/index.ts` |
+| `mcp` | 提供独立的 MCP 客户端和 stdio、HTTP 等传输实现。 | `tsc -p tsconfig.build.json`；生成 `dist/`。 | 无 | `packages/mcp/README.md`、`package.json`、`src/index.ts` |
+| `ai` | 统一模型调用、提供方配置、认证、模型目录及用量处理。 | 先 `generate-models`，再校验模型数据、用 `tsc` 编译，并复制提供方数据到 `dist/providers/data/`。 | `schema`、`telemetry` | `packages/ai/README.md`、`package.json`、`src/models.ts` |
+| `durable` | 将会话、模型轮次、工具调用和状态持久化，支持中断后恢复。 | `tsc -p tsconfig.build.json`；生成 `dist/`。 | `chord`、`ai`、`codemode`、`schema`、`telemetry` | `packages/durable/README.md`、`package.json`、`src/index.ts` |
+| `env` | 通过 SSH 与远端守护进程提供执行环境，让工具在另一台机器运行。 | 普通 `build` 用 `tsc -p tsconfig.build.json` 生成 `dist/`；Rust 守护进程有单独的 `build:daemon`。 | `chord`、`durable` | `packages/env/README.md`、`package.json`、`src/index.ts` |
+| `agent` | 实现有状态的 Agent 循环、工具执行和事件流。 | `tsc -p tsconfig.build.json`；生成 `dist/`。 | `ai`、`schema` | `packages/agent/README.md`、`package.json`、`src/agent-loop.ts` |
+| `coding-agent` | 提供 Pi 命令行、交互界面、文件与 shell 工具及会话管理。 | 先编译并复制界面资源，再由 `build-coding-agent-bundle.mjs` 生成 `dist/bundle/`；`bin.pi` 指向其中的 `cli.js`。 | `agent`、`ai`、`codemode`、`mcp`、`tui` | `packages/coding-agent/README.md`、`package.json`、`src/index.ts`、`scripts/build-coding-agent-bundle.mjs` |
+| `evals`（额外目录） | 用 Vitest 评估 Pi 的行为，包含评测场景、隔离执行和对比报告。 | 无 `build` 脚本，不参加根目录普通构建；`eval:host`、`eval:docs` 等是独立的评测命令。 | 无内部运行依赖；**开发依赖**：`ai`、`coding-agent` | `packages/evals/README.md`、`package.json`、`src/cli.ts`、`src/harness.ts` |
 
-### 2.3 与题目模块清单的差异
+表中前 11 行对应老师的清单和根目录 `scripts.build`；最后一行是本地版本多出的目录。`evals` 的两条内部关联来自 `devDependencies`，不能与前 11 个包的运行依赖混为一谈。
 
-当前小组仓库与题目列出的模块目录有差异。题目列出的 `schema`、`codemode`、`mcp`、`durable`、`env`，在本次提交的 `packages/` 中没有对应的独立顶层包，也没有这些名称的包 `package.json`。因此不能为它们编造独立 `build` 脚本或包依赖。当前根目录 `build` 实际还包含 `session-backends/sqlite-node`、`protocol`、`client`、`server` 四个构建包；另有 `evals` 包，但它没有 `build` 脚本。`telemetry` 的 README 提到类型化 schema 工具，这不等于存在独立的 `schema` 包。以下图表按本地实际代码绘制，并如实标出缺少的独立模块。
+### 3.3 模块层级与直接依赖图
 
-### 2.4 模块层级、依赖关系图与图源
+层级按作用划分：`schema`、`telemetry`、`tui`、`codemode`、`mcp` 是基础能力；`ai` 与 `chord` 提供模型和跨进程对象框架；`agent` 与 `durable` 处理执行和持久化；`coding-agent` 是用户入口，`env` 提供远程执行环境；额外的 `evals` 属于开发期评估工具。层级表示职责，不表示同层模块一定互相依赖。
 
-层级按作用划分：基础能力（`chord`、`tui`、`telemetry`）；模型与 Agent 核心（`ai`、`agent`）；会话存储与远程通信（SQLite 后端、`protocol`、`client`、`server`）；面向用户的编程代理入口（`coding-agent`）。`evals` 是根构建顺序之外的评估工具。箭头表示“使用方 → 被依赖方”；紫色实线和方框为 `dependencies`，珊瑚红虚线和方框为 `devDependencies`。图下方注明当前提交中未发现的独立包，因此没有为它们推测依赖边。
+图中箭头统一表示“**使用方 → 被依赖方**”。图按模块层级排列，每行左侧是使用方，右侧列出被依赖方；重复出现的名称仍指同一个包。**实线边框**对应 18 条内部运行依赖，`evals` 行的**虚线边框**对应它对 `ai` 和 `coding-agent` 的 2 条开发依赖。`chord` 的可选 peer 依赖是外部包，未混入内部依赖图。
 
-![Pi Agent 模块直接依赖关系图](images/dependency.png)
+下图由 Visio 绘制，包含本地实际存在的 12 个目录。
 
-图片按各模块的直接依赖逐行排列，避免交叉线遮挡；同名模块在不同行重复出现，表示不同使用方依赖同一个模块。本图依据当前 fork 的各模块 `package.json` 整理，提供 [可编辑 Visio 文件](images/dependency.vsdx) 作为图源。
+![Pi 1.5.2 的 12 个目录、18 条运行依赖和 2 条开发依赖，使用方指向被依赖方](images/dependency-1.5.2-lanes.png)
 
-## 3. 三个问题的回答
+[放大查看 SVG 图](images/dependency-1.5.2-lanes.svg) · [下载可编辑的 Visio 图源](images/dependency-1.5.2-lanes.vsdx)。表格保留了每条依赖的文字依据，便于核对。
 
-### 3.1 根目录与子模块的 `npm run build` 分别执行什么？
+### 3.4 本人重点分析的两个模块
 
-在根目录运行时，npm 读取根目录 `package.json` 的 `scripts.build`，依次进入 10 个包执行各包的构建脚本。进入某个子包运行时，npm 读取该包自己的 `package.json`：大多数包调用 `tsgo -p tsconfig.build.json`，依据子包配置编译 `src/` 并写入 `dist/`。`ai` 还生成和校验模型数据、复制提供方数据；SQLite 后端还复制 migration 文件；`coding-agent` 还复制界面资源并执行打包脚本。依据：根目录及各包的 `package.json`、`tsconfig.build.json`、相关脚本文件。
+选取 `coding-agent` 和 `agent`，按“**命令行入口 → 会话提交 → Agent 循环**”追踪请求。`coding-agent/package.json` 中的 `dependencies` 明确包含 `pi-agent-core`，因此两者之间有直接依赖。
 
-### 3.2 构建顺序与依赖有什么关系？相邻包一定互相依赖吗？
+#### 3.4.1 `coding-agent`：接收指令并创建会话
 
-依赖方通常要在其内部依赖产出类型声明和 JS 后构建。例如 `ai` 在 `telemetry` 后、`agent` 在 `ai` 后、`client` 在 `protocol` 后、`coding-agent` 最后。相邻构建不一定直接依赖：根脚本先构建 `chord` 再构建 `tui`，但两个包的 `package.json` 都没有指向对方的内部包依赖。根脚本给的是满足这些依赖的一个执行顺序，不是“每个包依赖前一个包”的链。
+**创建会话。** `packages/coding-agent/src/main.ts` 第 905 行调用 `createAgentSessionFromServices(...)`，把模型、工具和会话管理等配置交给会话创建逻辑；第 929 行再用 `createAgentSessionRuntime(...)` 得到运行时。下图用紫框标出这两个调用。
 
-### 3.3 一条至少三个模块的依赖路径如何分工？
+![coding-agent 创建会话及运行时的源码标注](images/S4-coding-agent-runtime.svg)
 
-`coding-agent → agent → ai → telemetry` 是一条由 `package.json` 直接依赖连接的路径。`coding-agent` 提供用户使用的编程 CLI 和工具；`agent` 管理带状态的代理执行、工具调用与事件；`ai` 负责调用模型及管理提供方；`telemetry` 提供不绑定监控后端的观测接口。这四层把交互入口、代理流程、模型调用和遥测契约分开。
+这说明命令行入口负责准备运行环境，实际 Agent 循环在后续模块中执行。
 
-## 4. 本人重点分析的两个模块
+**选择运行模式。** 同一个 `main.ts` 根据 `appMode` 进入交互、RPC 或打印模式。下图标出第 1049 行的 `interactiveMode.run()` 和第 1052 行的 `runPrintMode(...)`；RPC 分支位于第 1013—1015 行。
 
-我重点分析 `ai` 和 `tui`：前者处理模型调用与提供方适配，后者处理终端界面的组件与渲染。以下结论结合两个模块的配置、说明和具体源码位置得出。
+![coding-agent 选择交互或打印模式的源码标注](images/S5-coding-agent-mode.svg)
 
-### 4.1 `ai`：模型调用与提供方适配
+模式决定用户如何与 Pi 交互，三种模式共用前面创建的会话运行时。
 
-`ai` 向上层提供统一的模型调用接口。在 `packages/ai/src/models.ts` 中，`ModelsImpl.stream()` 先确认所选模型的提供方，再解析认证信息，最后调用相应提供方的 `stream()`；`complete()` 则等待流式请求的最终结果。这样，使用它的模块可以通过同一组接口调用不同提供方，而认证和请求分发留在 `ai` 内处理。`src/index.ts` 汇总导出模型、认证、消息类型等公共接口。
+**提交消息。** `packages/coding-agent/src/core/agent-session.ts` 第 1982 行调用 `this.agent.prompt(messages)`，将会话整理好的消息交给 `agent`；第 1986、1991 行的 `continue()` 处理后续需要继续的运行。紫框标出跨模块交接位置。
 
-`packages/ai/package.json` 中的普通 `build` 先运行 `generate-models`，再运行 `build:offline`。后者依次检查模型数据、用 `tsgo -p tsconfig.build.json` 编译 TypeScript，并把 `src/providers/data` 复制到 `dist/providers/data`。`tsconfig.build.json` 指定从 `src/` 编译到 `dist/`。从该包的 `dependencies` 看，本地版本直接依赖的内部模块是 `telemetry`；其他列出的 SDK 属于外部依赖。
+![coding-agent 将消息交给 agent 的源码标注](images/S6-coding-agent-session.svg)
 
-**核对位置：**`packages/ai/README.md`、`package.json`、`tsconfig.build.json`、`src/index.ts`、`src/models.ts`（尤其是 `stream()`、`complete()`）。
+这里是从用户会话进入 Agent 执行逻辑的直接代码证据。
 
-下面的编辑器截图展示了本地源码 `packages/ai/src/models.ts` 第 672—693 行：`stream()` 选择提供方、应用认证并调用提供方的 `stream()`；`complete()` 复用流式调用获取结果。
+**构建与依赖。** `packages/coding-agent/package.json` 第 33—34 行说明普通 `build` 先编译并复制资源，再生成 CLI bundle；第 44—48 行列出对 `agent`、`ai`、`codemode`、`mcp` 和 `tui` 的直接运行依赖。
 
-![ai 模块的 stream 与 complete 源码截图](images/S4-ai-models-code.png)
+![coding-agent 构建命令与内部依赖的源码标注](images/S7-coding-agent-package.svg)
 
-### 4.2 `tui`：终端交互与差量渲染
+这也解释了根目录构建顺序中，`coding-agent` 为什么排在这些被依赖模块之后。
 
-`tui` 提供终端界面的组件和渲染能力。`packages/tui/src/index.ts` 导出了文本、输入框、编辑器、Markdown 展示等组件，也导出了 `TuiMainScreen` 和 `TuiAltScreen`。在 `src/tui-main-screen.ts` 中，主屏幕渲染器保存上一次渲染的 `previousLines`，再与新生成的行逐行比较，找出变化范围；这说明它可以针对变化区域更新终端画面，而不必每次把整个界面重新输出。
+#### 3.4.2 `agent`：请求模型并执行工具
 
-`packages/tui/package.json` 的普通 `build` 只执行 `tsgo -p tsconfig.build.json`，构建产物写入 `dist/`。文件中另有不同平台的原生构建脚本，但它们不属于普通 `build` 命令。该包的普通依赖只有外部库 `get-east-asian-width`、`marked`，没有直接依赖本仓库的其他内部模块；`coding-agent` 的 `package.json` 则把 `tui` 列为依赖，说明终端界面能力会被上层应用使用。
+**执行循环。** `packages/agent/src/agent.ts` 的 `prompt()` 将输入交给 `runAgentLoop()`。在 `packages/agent/src/agent-loop.ts` 中，第 251 行请求模型；第 268 行提取回复中的工具调用；第 279 行执行工具；第 283—285 行把工具结果加入当前上下文。下图依次标出这四处。
 
-**核对位置：**`packages/tui/README.md`、`package.json`、`tsconfig.build.json`、`src/index.ts`、`src/tui-main-screen.ts`（尤其是 `previousLines` 与变化行比较逻辑）。
+![agent 模型请求、工具执行与结果回填的源码标注](images/S8-agent-loop.svg)
 
-下面的编辑器截图展示了本地源码 `packages/tui/src/tui-main-screen.ts` 第 362—390 行。代码逐行比较 `newLines` 与 `previousLines`，记录变化的首尾位置。
+工具结果进入上下文后，循环可以再次请求模型。这对应实践课 4 观察到的“首次模型请求 → 工具执行 → 再次模型请求”。第 277—279 行还表明：如果模型回复因长度限制被截断，程序不会直接执行可能不完整的工具参数。
 
-![tui 模块比较新旧画面的源码截图](images/S5-tui-diff-code.png)
+**构建与依赖。** `packages/agent/package.json` 第 21 行显示普通 `build` 是 TypeScript 编译；第 25—27 行显示直接依赖 `ai` 和 `schema`。
 
-## 5. 总结与资料
+![agent 构建命令与内部依赖的源码标注](images/S9-agent-package.svg)
 
-根目录 `build` 给出各包的构建顺序，模块 `package.json` 则说明各包的直接依赖；两者需要结合阅读，不能把构建顺序当作逐项依赖链。以 `coding-agent → agent → ai → telemetry` 为例，可以从配置中找到每一条直接依赖，并从源码和模块说明中理解交互入口、Agent 执行、模型调用与遥测接口的分工。
+因此，`agent` 负责组织调用和工具结果，底层模型请求能力由 `ai` 提供；依赖箭头为 `coding-agent → agent → ai`。
 
-我重点查看的 `ai` 在调用提供方前统一处理认证和请求参数；`tui` 则比较新旧行内容，确定需要重绘的范围。报告中的源码截图分别对应这两个判断。依赖图的 PNG 与可编辑 Visio 文件均放在 `images/`，与其他截图使用相对路径引用。
+### 3.5 三个问题的回答
 
-本报告的构建产物说明依据脚本和配置，未附本机执行 `npm run build` 的日志。小组仓库的 Fork 来源也不能仅由当前仓库页面截图确认，仍需由组长核对建仓记录。
+#### 3.5.1 根目录与子模块的 `npm run build` 分别执行什么？
 
-资料：[课程作业说明](https://github.com/hunnuOpenSourceSoftware2026/assignments/blob/main/practice/02-Pi-Agent-fork.md)、[小组源码仓库](https://github.com/liushuchang1/pi-hunnu-2026)、[本次分析的源码提交](https://github.com/liushuchang1/pi-hunnu-2026/tree/71dca871bc80b6bc97be37f0ca3189399d651fff)。
+在根目录运行时，npm 读取根目录 `package.json` 的 `scripts.build`，按 3.1 节顺序进入 11 个子包。进入子包后，npm 读取**该子包自己的** `package.json` 的 `scripts.build`。多数包用 `tsc -p tsconfig.build.json` 编译；`ai` 还生成、校验模型数据并复制到产物目录；`coding-agent` 还复制资源并打包 CLI。`tsconfig.build.json` 决定编译范围和输出位置，根目录 `tsconfig.base.json` 提供共同的 TypeScript 选项。
+
+#### 3.5.2 构建顺序与依赖有什么关系？相邻包一定互相依赖吗？
+
+依赖方一般排在被依赖方之后：`ai` 依赖 `schema` 和 `telemetry`，`agent` 依赖 `ai`，`coding-agent` 依赖 `agent`。但相邻构建不一定直接依赖，例如 `schema` 后面是 `chord`，两者有直接依赖；`chord` 后面是 `tui`，而 `tui/package.json` 没有对 `chord` 的依赖。根脚本给出可执行的构建次序，并不是“每个模块都依赖前一个模块”。
+
+#### 3.5.3 一条至少三个模块的依赖路径如何分工？
+
+`coding-agent → agent → ai → schema` 是一条逐段可由 `dependencies` 核对的路径。`coding-agent` 接收用户指令并提供 CLI 与工具；`agent` 组织模型调用和工具执行；`ai` 统一模型与提供方请求；`schema` 为上层数据提供 JSON Schema 构造和校验。箭头表示包依赖，不表示一次用户请求必定执行到每条路径中的每个函数。
+
+## 实验结论：任务完成情况
+
+| 作业要求 | 结论 | 证据或尚缺内容 |
+| --- | --- | --- |
+| 任务一：仓库直接 Fork 自课程仓库 | 已确认 | 仓库页面 S0 明示 Fork 来源。 |
+| 任务一：Owner 为小组 Organization、组员具有访问权限 | 已确认 | 暂无 |
+| 任务二：本人获取源码并记录来源、分支、提交和目录 | 已完成 | S1 显示实际目录、`origin`、`main`、完整提交与干净状态；S2、S3 显示源码目录。 |
+| 任务三：构建顺序、版本差异、模块分析表和依赖图 | 已完成静态分析 | 第 3.1—3.4 节说明 12 个目录中 11 个参与普通构建；表格和 Visio 图另标出 `evals` 的 2 条开发依赖，并提供 `.vsdx`、PNG、SVG。 |
+| 任务三：回答三个分析问题 | 已完成 | 第 3.5 节分别回答配置与执行、顺序与依赖、跨模块分工。 |
+
+## 实验总结
+
+### 主要结果
+
+- **仓库与版本：** 从仓库页面确认 Fork 来源，并在新克隆目录核对远端、分支、提交和工作区状态，确保后续分析基于同一版本。
+- **模块与依赖：** Pi `1.5.2` 的 `packages/` 有 12 个目录；其中 11 个参加根目录普通构建，额外的 `evals` 提供评测脚本。依赖图分别标出 18 条内部运行依赖和 2 条开发依赖。
+- **重点源码：** `coding-agent` 接收指令并管理会话；`agent` 请求模型、执行工具并将结果加入上下文。源码截图与构建配置共同支持这条分析路径。
+
+### 后续验证
+
+本次结论来自源码与配置分析。新版依赖安装、实际编译和运行结果将在实践课 3 中记录验证。
+
+资料：[课程作业说明](https://github.com/hunnuOpenSourceSoftware2026/assignments/blob/main/practice/02-Pi-Agent-fork.md)；[本次分析的源码提交](https://github.com/liushuchang1/pi-hunnu-2026/tree/e882a42a6f6f5793922d4803384f80d2429ceba4)。
