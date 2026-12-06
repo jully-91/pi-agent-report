@@ -1,118 +1,154 @@
 # 实践课 3：Pi Agent 源码安装与本地编译
 
-本报告使用小组仓库 `liushuchang1/pi-hunnu-2026`。获取源码时位于 `main` 分支，提交为 `71dca871bc80b6bc97be37f0ca3189399d651fff`。首次成功编译使用的是该提交加本地源码修复；随后在 `zsy` 分支将最终修复提交为 `3fecca5f56201c721a263bb87519da9d1764a7df`。构建验证与提交前的完整检查使用了不同的本地模型数据快照，下文分别记录。
+## 基本信息
 
-## 任务一：实验准备——检查和安装开发工具
-
-在 Windows PowerShell 中检查开发工具，结果如下：
-
-| 工具 | 检查命令 | 本机结果 | 用途 |
-| --- | --- | --- | --- |
-| Node.js | `node --version` | `v24.16.0` | 运行项目脚本和 Pi |
-| npm | `npm --version` | `11.13.0` | 安装依赖和运行构建脚本 |
-| Git for Windows | `git --version` | `2.45.1.windows.1` | 获取源码和查看版本状态 |
-
-根目录 `package.json` 的 `engines.node` 要求 `>=22.19.0`；本机满足该要求，并使用课程建议的 Node.js 24 系列。项目未规定固定 npm 版本，因此无需为了匹配教师截图另装 npm 或 fnm。
-
-![S1：Node.js、npm 和 Git 版本](images/S1-tool-versions.png)
-
-运行 `node -e "console.log('Hello, Node.js!')"` 输出 `Hello, Node.js!`，证明 Node.js 能执行程序。下图是任务一的运行检查；`scripts.build` 的截图见任务三。
-
-![S1：Hello, Node.js! 运行输出](images/S1-node-hello.png)
-
-## 任务二：下载课程仓库源码
-
-上一次实践已将源码克隆到 `D:\pi-agent\pi-hunnu-2026`，本次没有重复克隆。在该目录检查 `Get-Location`、`git remote -v`、`git branch --show-current`、`git rev-parse HEAD` 和 `git status --short`：`origin` 指向 `https://github.com/liushuchang1/pi-hunnu-2026.git`，分支为 `main`，提交编号为 `71dca871bc80b6bc97be37f0ca3189399d651fff`。开始安装前，状态命令无输出，说明当时工作区干净。
-
-![S2：本地目录、远端、分支、提交与状态](images/S2-repository.png)
-
-## 任务三：阅读配置，确认安装与编译的依据
-
-根目录 `package.json` 中，`engines.node` 给出 Node.js 最低版本；`scripts.build` 给出 `npm run build` 实际执行的命令。项目使用 npm workspaces 管理多个子包，`package-lock.json` 锁定依赖树。根脚本按 `chord → tui → telemetry → ai → agent → session-backends/sqlite-node → protocol → client → server → coding-agent` 的顺序执行各子包的构建；`&&` 表示前一步成功后才继续。项目的开发依赖包含 TypeScript 编译器和打包工具，它们在根目录安装。
-
-![S3：根目录 package.json 的 Node.js 要求](images/S3-node-engine.png)
-
-![S3：根目录 package.json 的构建脚本](images/S3-build-script.png)
-
-S3 两个问题的回答：
-
-| 问题 | 回答 |
+| 项目 | 本次实验记录 |
 | --- | --- |
-| Node.js 版本要求在哪里？ | 小组仓库根目录 `package.json` 的 `engines.node`，当前值为 `>=22.19.0`。 |
-| `npm run build` 实际从哪里读取命令？ | 在仓库根目录运行时，npm 读取根目录 `package.json` 的 `scripts.build`；该脚本依次进入各子包，再运行各子包的 `scripts.build`。 |
+| 姓名、学号 | 周姝奕；202430224079 |
+| GitHub 登录名 | `jully-91` |
+| 作业说明 | [实践课 3：Pi Agent 源码安装与本地编译](https://github.com/hunnuOpenSourceSoftware2026/assignments/blob/main/practice/03-Pi-Agent-source-build.md) |
+| 小组源码仓库 | [liushuchang1/pi-hunnu-2026](https://github.com/liushuchang1/pi-hunnu-2026) |
+| 个人报告仓库 | [jully-91/pi-agent-report](https://github.com/jully-91/pi-agent-report) |
+| 本地源码目录 | `D:\pi-agent\pi-hunnu-2026-new` |
+| 分支与提交 | `main`；`e882a42a6f6f5793922d4803384f80d2429ceba4` |
+| 构建与运行版本 | Pi `1.5.2` |
 
-`packages/coding-agent/package.json` 的 `bin.pi` 指向 `dist/bundle/cli.js`。构建产物位于 `dist/`；源码修改应发生在 `src/`，不能依赖直接修改可能被下次构建覆盖的 `dist/` 文件。
+本次在**重新克隆的独立目录**中安装、构建和运行小组仓库源码。下文的命令、版本与截图均对应此目录；旧目录 `D:\pi-agent\pi-hunnu-2026` 的构建错误和修复记录不作为新版实验结果。
+
+## 任务一：检查开发工具
+
+在新目录的 PowerShell 中运行 `node --version`、`npm --version` 和 `git --version`。三项工具都能被当前终端找到：
+
+| 工具 | 实测版本 | 本次用途 |
+| --- | --- | --- |
+| Node.js | `v24.16.0` | 运行脚本、编译产物和本地源码版 Pi |
+| npm | `11.13.0` | 安装依赖、执行项目构建脚本 |
+| Git for Windows | `2.45.1.windows.1` | 核对源码来源、分支与提交 |
+
+根目录 `package.json` 的 `engines.node` 要求 Node.js `>=22.19.0`，本机版本满足要求。项目没有要求与教师截图使用相同的 npm 补丁版本。
+
+![S1：新目录中的 Node.js、npm 和 Git 版本](images/S1-tool-versions-new.png)
+
+## 任务二：下载并核对小组仓库源码
+
+实践课 2 已将小组仓库克隆到 `D:\pi-agent\pi-hunnu-2026-new`，本次直接使用该目录。旧源码目录保留了先前版本的实验文件，因此另建目录核对新版，避免更新操作覆盖旧实验。以下是从空目录复现这一位置的命令，**不是在现有目录中再次执行的记录**：
+
+```powershell
+cd D:\pi-agent
+git clone --branch main https://github.com/liushuchang1/pi-hunnu-2026.git pi-hunnu-2026-new
+cd .\pi-hunnu-2026-new
+```
+
+`git clone --branch main` 指定下载小组仓库的 `main` 分支，最后一个参数指定本地文件夹名。本次实际用以下命令核对已有源码：
+
+```powershell
+Get-Location
+git remote -v
+git branch --show-current
+git rev-parse HEAD
+git status --short
+```
+
+结果显示目录为 `D:\pi-agent\pi-hunnu-2026-new`，`origin` 指向 `https://github.com/liushuchang1/pi-hunnu-2026.git`，分支为 `main`，提交编号为基本信息表中的完整哈希。`git status --short` 执行后没有列出文件，说明开始实验时工作区干净。
+
+![S2：本地目录、远端、分支、提交与工作区状态](images/S2-repository-new.png)
+
+## 任务三：阅读安装与构建配置
+
+| 查看位置 | 观察结果及作用 |
+| --- | --- |
+| 根目录 `README.md` 的 Development 小节 | 给出 `npm install --ignore-scripts`、`npm run build`、`npm run build:offline` 和源码运行命令。 |
+| 根目录 `package.json` | `engines.node` 规定 Node.js 最低版本；`workspaces` 纳入多个子包；`scripts.build` 定义根构建顺序；`devDependencies` 包含 TypeScript 和打包工具。 |
+| 根目录 `package-lock.json` | 记录本次依赖树的锁定版本，应配合根目录安装命令使用。 |
+| `packages/` | 实际有 12 个顶层子目录。根构建调用其中 11 个包；`evals` 是评估包，不在 `scripts.build` 的调用链内。 |
+| `packages/coding-agent/package.json` | `scripts.build` 先构建未打包文件，再生成 bundle；`bin.pi` 指向 `dist/bundle/cli.js`。 |
+
+**Node.js 版本要求在哪里？** 在根目录 `package.json` 的 `engines.node`，当前值为 `>=22.19.0`。
+
+![S3-1：根目录 package.json 中的 engines.node](images/S3-node-engine-new.png)
+
+**`npm run build` 从哪里读取命令？** 在仓库根目录执行时，npm 读取根目录 `package.json` 的 `scripts.build`；进入子包后，子包的 `npm run build` 再读取各自 `package.json` 的 `scripts.build`。根脚本中的 `&&` 表示上一项成功后才继续。
+
+本版根脚本的构建顺序为：
+
+```text
+telemetry → schema → chord → tui → codemode → mcp → ai → durable → env → agent → coding-agent
+```
+
+这是**脚本执行顺序**，不能仅凭先后关系认定相邻包都有直接依赖。
+
+![S3-2：根目录 package.json 中的 scripts.build](images/S3-build-script-new.png)
 
 ## 任务四：安装项目依赖
 
-在仓库根目录运行 `npm install --ignore-scripts`，退出码为 `0`，`Test-Path .\node_modules` 返回 `True`。命令读取根目录依赖声明和锁文件，将依赖安装到本地 `node_modules` 并连接工作区包；`--ignore-scripts` 跳过安装期间自动触发的生命周期脚本，不妨碍之后主动运行 `npm run build`。该命令没有 `-g`，不会把本地 Pi 安装为全局命令。
+在仓库根目录执行以下命令并检查结果：
 
-安装日志提示 `prebuild-install@7.1.3` 已弃用，并报告 12 个依赖漏洞：4 个 moderate、7 个 high、1 个 critical。它们是审计提示，不等于安装失败；也不能仅凭数量判断由 Node.js 版本造成。本次没有运行可能改动依赖版本的 `npm audit fix --force`。
+```powershell
+npm install --ignore-scripts
+$LASTEXITCODE
+Test-Path .\node_modules
+```
 
-![S4：首次依赖安装、退出码与 node_modules 检查](images/S4-install.png)
+该命令依据根目录的 `package.json` 和 `package-lock.json` 安装依赖，并连接 npm workspaces 中的本地包。`--ignore-scripts` 跳过安装阶段自动运行的生命周期脚本；它不会阻止之后主动执行 `npm run build`。命令没有 `-g`，所以不会把此源码版 Pi 安装成全局命令。
 
-## 任务五：本地编译与构建产物验证
+**实测结果：**依赖首次准备后，为留下本机终端截图再次运行安装命令；截图中的复核结果是 `changed 2 packages, and audited 356 packages in 6s`，`$LASTEXITCODE` 为 `0`，`Test-Path .\node_modules` 为 `True`。因此依赖目录存在，安装命令成功。审计提示为 **6 个漏洞（5 high、1 critical）**；它是风险提示，不是本次安装的失败信息。
 
-### 5.1 首次构建与报错
+![S4：依赖安装复核、退出码与 node_modules 检查](images/S4-install-new.png)
 
-首次在仓库根目录运行 `npm run build` 时，前面的 `chord`、`tui`、`telemetry` 子包通过；`ai` 包联网获取模型目录数据后，在 TypeScript 检查阶段报出 28 个错误，根构建中止。此时不能把模型数据生成成功或某个子包编译成功当作整个仓库构建成功。这里下载的是模型目录、能力等配置数据，不是大模型权重。
+## 任务五：编译源码并验证构建产物
 
-![首次构建：AI 包的 28 个类型错误](images/S5-first-build-errors.png)
+### 5.1 执行根构建
 
-### 5.2 解决依赖文件缺失
+在同一仓库根目录运行 `npm run build`。根脚本按任务三所列顺序构建 11 个包；普通子包主要运行 `tsc -p tsconfig.build.json`。其中 `ai` 包先运行 `generate-models`，联网取得**模型目录及能力配置**，随后检查数据并编译；这一步没有下载大模型权重。最后 `coding-agent` 编译源码、复制资源并生成 CLI bundle。
 
-此前曾中断过一次依赖安装。虽然再次运行 `npm install --ignore-scripts` 的退出码为 `0`，安装目录里的 OpenAI 类型声明仍有缺失。随后运行 `npm ci --ignore-scripts`，按锁文件重新建立依赖目录；退出码为 `0`，检查 `openai/resources/responses/responses.d.ts` 和 `openai/resources/chat/completions/index.d.ts` 均返回 `True`。这解决了缺失类型文件引起的一批错误。审计结果仍为 12 个漏洞，说明干净重装并未消除这些审计提示。
+本次构建末尾显示 `Built packages\coding-agent\dist\bundle (84 files, 9.4 MiB)`。`build:offline` 可在模型数据已准备好时复用本地数据；本次用于取证的是完整的 `npm run build`。随后执行：
 
-![干净重装依赖及类型文件检查](images/S4-clean-install.png)
+```powershell
+$LASTEXITCODE
+Test-Path .\packages\coding-agent\dist\bundle\cli.js
+node .\packages\coding-agent\dist\bundle\cli.js --version
+```
 
-### 5.3 解决实时模型目录与源码的兼容问题
+结果依次为 `0`、`True`、`1.5.2`。这说明根构建完成、CLI 入口存在，而且该构建产物可以由 Node.js 启动。`dist/` 是生成目录；需要修改程序时应修改 `src/` 并重新构建。
 
-重装后用 `tsgo -p packages/ai/tsconfig.build.json --noEmit` 检查，仍有 3 个错误：
+![S5：根构建结束、退出码、CLI 入口与版本](images/S5-build-success-new.png)
 
-1. Google SDK 新增 `FinishReason.TOO_MANY_TOOL_CALLS`，而 `mapStopReason()` 未处理它。
-2. 当前在线模型目录未生成 `kimi-coding.models.ts`，原 Kimi 提供方仍直接引用该文件。
-3. OpenCode Go 的实时目录出现 `google-generative-ai` 模型，原提供方配置只声明了另外三种 API。
+### 5.2 遇到的提示与处理
 
-![干净重装后剩余的 3 个类型错误](images/S5-remaining-errors.png)
+安装和构建过程中反复出现 `Unknown project/env config "min-release-age-exclude"`。它表示当前 npm 不识别该配置，并提示未来大版本可能停止兼容；本次命令仍以退出码 `0` 完成。安装阶段还报告了上述 6 个依赖漏洞。**本次没有出现导致构建中止的源码错误**，因此没有改动源码，也没有把这些提示写成“已修复”。为保留课程仓库锁定的依赖版本，没有直接运行可能更改依赖树的 `npm audit fix --force`。构建后 `git status --short` 未列出受跟踪文件的改动。
 
-以下本地源码修改使 AI 包的类型检查通过。每张图左右两侧分别为原始源码和本地修改。在线生成步骤曾改动 `models.generated.ts` 并删除 `kimi-coding.models.ts`；提交前将这两份生成文件恢复为仓库原有版本，最终提交不包含它们的变化。
+## 任务六：运行本地源码并完成会话
 
-文件 `packages/ai/src/api/google-shared.ts`：在 `mapStopReason()` 中新增 `FinishReason.TOO_MANY_TOOL_CALLS` 分支，将该结束原因映射为 `error`。
+在新目录先检查源码入口版本，再启动交互界面：
 
-![修复 Google 结束原因映射](images/S5-fix-google.png)
+```powershell
+.\pi-test.bat --version
+.\pi-test.bat
+```
 
-文件 `packages/ai/src/providers/kimi-coding.ts`：改从生成的 `MODELS` 查找 Kimi 模型；目录缺项时返回空列表，避免导入不存在的 `kimi-coding.models.ts`。
+版本命令输出 `1.5.2`；启动命令进入 Pi 交互界面。`pi-test.bat` 会调用 `pi-test.ps1`，后者通过 Node.js 的源码解析入口运行 `packages/coding-agent/src/cli.ts`，因此这里运行的是**本地源码**；脚本名称中的 `test` 不表示执行完整测试套件。直接输入全局 `pi` 不能单独证明运行的是本仓库源码。
 
-![处理 Kimi 模型目录缺项](images/S5-fix-kimi.png)
+![S6-1：源码启动命令与 Pi 1.5.2 界面](images/S6-source-start-new.png)
 
-文件 `packages/ai/src/providers/opencode-go.ts`：增加项目已有的 Google API 适配器，并扩展该提供方支持的 API 类型。
+进入界面后输入：“请用一句话说明源码和编译产物的区别。只回答问题，不修改文件。”模型实际回答了两者的区别：源码是开发者维护的可读文本，编译产物是经构建生成、供机器或运行时执行的文件。截图显示了提问、回复及新源码目录。界面中的更新提示没有改变本次运行的 `1.5.2` 版本。
 
-![补充 OpenCode Go 的 Google 适配器](images/S5-fix-opencode-go.png)
+![S6-2：本人提问和模型的实际回复](images/S6-source-session-new.png)
 
-### 5.4 再次构建与产物验证
+**两个入口的用途：**`pi-test.bat` 适合修改 `src/` 后运行本地源码；`node .\packages\coding-agent\dist\bundle\cli.js` 适合核对构建后的 CLI。二者均输出 `1.5.2`，但启动路径不同。
 
-修复后再次在根目录运行 `npm run build`，脚本完成全部子包构建，退出码为 `0`。`Test-Path .\packages\coding-agent\dist\bundle\cli.js` 返回 `True`；执行 `node .\packages\coding-agent\dist\bundle\cli.js --version` 输出 `0.85.1`。这三项共同证明根构建完成、CLI 入口存在且编译版能够运行。该产物是由 Node.js 执行的 JavaScript bundle，不是独立 EXE。
+## 实验结论
 
-![S5：根构建结束、退出码、入口文件与本地版本](images/S5-build-success.png)
+| 作业任务 | 完成情况与依据 |
+| --- | --- |
+| 任务一：工具环境 | 已核对 Node.js、npm、Git 版本，Node.js 满足根配置要求；见 S1。 |
+| 任务二：源码获取 | 已核对独立克隆目录、远端、`main` 分支、提交编号及干净的工作区；见 S2。 |
+| 任务三：配置阅读 | 已确认 `engines.node`、根与子包构建脚本、workspace 和 CLI 入口；见 S3。 |
+| 任务四：依赖安装 | `npm install --ignore-scripts` 退出码 `0`，`node_modules` 存在；见 S4。 |
+| 任务五：本地构建 | 根构建退出码 `0`，bundle 入口存在，构建版输出 `1.5.2`；见 S5。 |
+| 任务六：源码会话 | `pi-test.bat` 启动本地源码版，收到模型的实际回复；见 S6。 |
 
-首次成功构建后运行 `npm run check`，全仓库类型检查因在线模型目录与测试文件中的旧模型 ID 不一致而失败。后续按 5.5 节处理本地模型数据后，完整检查通过。OpenCode Go 新模型和 Kimi 服务没有做在线接口调用验证。
+**结论：**本次在 `e882a42a6f6f5793922d4803384f80d2429ceba4` 版本上完成了依赖安装、完整构建、产物验证和本地源码会话。npm 配置警告与依赖审计提示仍需留意，但没有阻止本次任务完成。
 
-### 5.5 提交前完整检查与分支提交
+## 实验总结
 
-在 `zsy` 分支运行 `npm run check` 时，在线生成的模型目录与测试中引用的旧模型 ID 不一致，出现 160 个 TypeScript 错误。为核对并消除本地数据快照差异，从已发布的 `@earendil-works/pi-ai@0.85.1` 包恢复同版本模型数据到本地的 `packages/ai/src/providers/data/`。该目录被 Git 忽略。两处测试仍与发布快照不一致，因此仅在本地数据中补了 DeepSeek 旧 ID 对应条目，并将 GitHub Copilot 的 `gpt-6-astra` 归入测试预期的 Responses API；这些数据调整没有进入提交。
-
-同时将在线生成时变化的两份文件 `models.generated.ts`、`kimi-coding.models.ts` 恢复为仓库原有版本，并在 `opencode-go.ts` 显式声明四种受支持的 API 类型。再次运行 `npm run check`，退出码为 `0`；检查包含格式、依赖、导入、入口图、全仓库 TypeScript 和浏览器冒烟检查。最终提交只包含四个源码及变更日志文件。由于本地模型数据未纳入 Git，**这次检查通过仅说明当前本地快照的状态**；以后重新在线生成模型目录，测试中的旧 ID 仍可能引发检查错误。
-
-## 任务六：启动本地源码版本并完成一次会话
-
-在仓库根目录运行 `.\pi-test.bat --version`，得到 `0.85.1`；随后运行 `.\pi-test.bat`，进入本地源码版的交互界面。输入“请用一句话说明源码和编译产物的区别。只回答问题，不修改文件。”，收到了模型的中文回答。截图保留了启动命令、Pi 版本、本人提示词和实际回复。界面上的 `pi-web-access` 版本提示与更新提示没有阻止本次会话。
-
-![S6：本地源码入口、提示词与实际模型回复](images/S6-source-session.png)
-
-本次通过明确运行仓库根目录的 `.\pi-test.bat` 来确认使用的是本地源码入口；直接输入 `pi` 可能调用全局安装的其他版本。源码入口适合修改 `src/` 后立即调试；`dist/bundle/cli.js` 适合验证构建后的 CLI 产物。两者的 `--version` 都显示 `0.85.1`，但启动路径不同。
-
-## 总结与提交信息
-
-源码在 `D:\pi-agent\pi-hunnu-2026`，依赖主要安装到根目录 `node_modules`，根目录的 `scripts.build` 顺序调用各包构建脚本，最终 CLI 入口是 `packages/coding-agent/dist/bundle/cli.js`。本机完成了依赖安装、遇错排查、本地修复、根构建验证和一次源码版模型会话。小组源码仓库现位于 `zsy` 分支，修复提交为 `3fecca5f56201c721a263bb87519da9d1764a7df`，工作区干净；该提交目前只在本地，尚未推送到 GitHub。
-
-资料：[实践课 3 作业说明](https://github.com/hunnuOpenSourceSoftware2026/assignments/blob/main/practice/03-Pi-Agent-source-build.md)、[小组仓库](https://github.com/liushuchang1/pi-hunnu-2026)。
+通过这次实验，我区分了**源码、项目依赖与构建产物**：源码位于新克隆目录，依赖主要安装在根目录 `node_modules`，根 `scripts.build` 顺序调用子包脚本，最终 CLI 位于 `packages/coding-agent/dist/bundle/cli.js`。判断构建成功不能只看某个子包的输出，应同时检查根命令退出码、入口文件和运行版本。运行 `pi-test.bat` 则用于确认本地源码版能够启动并完成实际会话。
