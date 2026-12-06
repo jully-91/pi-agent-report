@@ -1,122 +1,124 @@
 # 实践课 4：Pi Agent 的模型调用与运行流程
 
-本次在小组仓库 `liushuchang1/pi-hunnu-2026` 的 `zsy` 分支完成实验，使用 Node.js 运行重新编译后的 Pi `v0.85.1`。两次会话均选用 `deepseek-v4-pro`，实验代号 `ZSY-P4-01` 只写在仓库根目录的 `practice4.txt` 中。报告按[实践课 4 作业说明](https://github.com/hunnuOpenSourceSoftware2026/assignments/blob/main/practice/04-Pi-Agent-run.md)的三个任务整理。
+## 基本信息
+
+| 项目 | 本次实验记录 |
+| --- | --- |
+| 姓名、GitHub 登录名 | 周姝奕、`jully-91` |
+| 个人报告仓库 | [jully-91/pi-agent-report](https://github.com/jully-91/pi-agent-report) |
+| 小组源码仓库 | [liushuchang1/pi-hunnu-2026](https://github.com/liushuchang1/pi-hunnu-2026) |
+| 本地源码目录 | `D:\pi-agent\pi-hunnu-2026-new` |
+| 分支、分析基准提交 | `main`、`e882a42a6f6f5793922d4803384f80d2429ceba4` |
+| 本地 Pi 版本、实验模型 | `1.5.2`、`deepseek-v4-pro`（`high`） |
+
+本报告按[实践课 4 作业说明](https://github.com/hunnuOpenSourceSoftware2026/assignments/blob/main/practice/04-Pi-Agent-run.md)的任务一至三整理。两条 `[P4]` 日志是本次在本地源码中加入的实验改动；上表提交号用于标识改动前的源码版本。
 
 ## 任务一：给 Agent 循环加两行日志
 
-修改文件：`packages/agent/src/agent-loop.ts`。两处日志都写到标准错误流，不改变模型请求或工具调用的原有参数。
+修改文件：`packages/agent/src/agent-loop.ts`。两处都使用 `console.error` 输出观察信息，没有更改模型调用参数或工具执行逻辑。当前版本的位置与作业说明中的参考行号可能相差一行，以下以本地文件为准。
 
-### 1. 模型调用前
+### 1.1 模型请求前
 
-在 `streamAssistantResponse()` 中、`await streamFunction(...)` 之前插入日志。当前小组版本的插入位置约为第 307 行；教师说明中的行号仅供定位。
+在 `streamAssistantResponse()` 中，紧贴 `await streamFunction(...)` 上方加入日志，当前为**第 412 行**：
 
 ```ts
-console.error("[P4] Agent 即将请求模型");
+console.error("[P4] Agent 即将请求模型"); // 新增
 const response = await streamFunction(config.model, llmContext, {
 ```
 
-下图显示 `agent-loop.ts` 文件名、插入位置和下方的模型调用。
+运行到这里表示 Agent 已整理好传给模型的上下文，正要调用模型。该日志记录的是**发起请求的位置**，不等于模型已经返回。
 
-![S1：agent-loop.ts 模型调用前的日志](images/S1-model-request.png)
+![S1：agent-loop.ts 第 412 行，日志紧邻 streamFunction 调用](images/S1-model-request.png)
 
-### 2. 工具结果写入上下文后
+### 1.2 工具结果写入上下文后
 
-在 `runLoop()` 的 `for (const result of toolResults)` 循环内，紧接 `currentContext.messages.push(result)` 插入日志。当前插入位置约为第 239 行。
+在 `runLoop()` 的 `for (const result of toolResults)` 循环内，紧贴 `currentContext.messages.push(result)` 下方加入日志，当前为**第 285 行**：
 
 ```ts
 for (const result of toolResults) {
     currentContext.messages.push(result);
-    console.error("[P4] 工具结果已加入上下文");
+    console.error("[P4] 工具结果已加入上下文"); // 新增
     newMessages.push(result);
 }
 ```
 
-每有一条工具结果进入上下文，就打印一次此日志。下图显示循环与两条相邻语句。
+每有一条工具结果写入 `currentContext.messages`，这行日志就打印一次。它位于工具执行之后、下一轮模型请求之前。
 
-![S2：agent-loop.ts 工具结果加入上下文后的日志](images/S2-tool-result.png)
+![S2：agent-loop.ts 第 285 行，工具结果入上下文后的日志](images/S2-tool-result.png)
+
+下图的 `git diff` 将两处新增日志放在同一份差异中；截图顶部的 `git status --short` 同时表明工作区只修改了 `agent-loop.ts`，并新建了实验文件 `practice4.txt`。因此，两处日志之外没有改动其他源码。
+
+![源码差异：两条新增日志及工作区状态](images/source-diff.png)
 
 ## 任务二：重新编译并启动
 
-在仓库根目录运行 `npm run build`。构建先生成 AI 包模型目录，再编译各子包，最后输出 `packages\coding-agent\dist\bundle`；命令结束后 `$LASTEXITCODE` 为 `0`。以下截图分别记录构建命令、结束行和退出码。
+### 2.1 构建结果
 
-实际运行的 PowerShell 命令：
+在本地源码根目录执行：
 
 ```powershell
 npm run build
 $LASTEXITCODE
 ```
 
-![S3a：在项目根目录运行 npm run build](images/S3a-build-command.png)
+根目录脚本依次构建各子包，最后构建 `coding-agent`。终端输出 `Built packages\coding-agent\dist\bundle (84 files, 9.4 MiB)`，命令返回提示符，`$LASTEXITCODE` 为 **0**。这证明本次带日志的源码已完成构建。终端中反复出现 `min-release-age-exclude` 配置警告，但没有中断构建。
 
-![S3b：全部子包编译完成，生成 coding-agent bundle](images/S3b-build-finished.png)
+![S3a：在新克隆的源码根目录执行 npm run build](images/S3a-build-command.png)
 
-![S3c：构建退出码为 0](images/S3c-exit-code.png)
+![S3b：构建结束，bundle 已生成且退出码为 0](images/S3b-build-finished.png)
 
-随后运行 `node .\packages\coding-agent\dist\cli.js`，成功打开 Pi `v0.85.1` 交互界面。截图同时保留了启动命令和界面，满足 S4。
+### 2.2 启动结果
+
+按作业说明运行编译后的入口：
 
 ```powershell
 node .\packages\coding-agent\dist\cli.js
 ```
 
-![S4：执行编译后的 cli.js 并进入 Pi](images/S4-cli-start.png)
+Pi 交互界面成功打开，界面显示版本 **1.5.2**，路径为 `D:\pi-agent\pi-hunnu-2026-new`。**取证限制：**S4 截图拍到了界面，但 Pi 重绘终端后，启动命令没有留在同一画面中。
 
-交互界面会重绘终端，使 `console.error` 日志不易辨认。为记录会话 A、B 的实际日志，后续启动时使用 `cmd /c` 将标准错误流分别保存为 UTF-8 日志文件；这样不需要修改源码或启动参数中的模型设置。
+![S4：本地 Pi 1.5.2 交互界面](images/S4-cli-start.png)
+
+### 2.3 额外检查（非本次作业要求）
+
+老师的实践课 4 要求构建和运行，没有要求执行 `npm run check`。本次按源码仓库的 AGENTS.md 额外运行了该命令。Biome 阶段显示检查 2582 个文件且未自动修复；后续 TypeScript 检查报出 **47 个文件中的 95 个错误**，所以**不能记为检查通过**。错误示例是测试文件引用的模型 ID 与当前模型类型不匹配。上面的差异截图中，`git status --short` 只列出本次修改的 `packages/agent/src/agent-loop.ts` 和新增的 `practice4.txt`，未列出这些报错的测试文件。这批错误与两条日志没有直接对应关系；本次实验不修改无关测试文件。若后续要提交源码，需按仓库规则另行处理检查失败。
+
+![补充检查：npm run check 报出 95 个错误](images/check-summary.png)
 
 ## 任务三：对比两次运行
 
-先在仓库根目录创建 `practice4.txt`，文件内容为 `ZSY-P4-01`。提问 B 时只提供文件名，不在提示词中透露代号。
+### 3.1 准备实验文件
+
+在源码根目录创建 `practice4.txt`，文件中只写实验码。PowerShell 的 `Get-Content` 验证读到 `ZSY-P4-1206-01`：
 
 ```powershell
-Set-Content -LiteralPath .\practice4.txt -Value "ZSY-P4-01" -Encoding Ascii
-Get-Content .\practice4.txt
+Set-Content -LiteralPath 'D:\pi-agent\pi-hunnu-2026-new\practice4.txt' -Value 'ZSY-P4-1206-01' -Encoding utf8
+Get-Content -LiteralPath 'D:\pi-agent\pi-hunnu-2026-new\practice4.txt'
 ```
 
-![实验文件：practice4.txt 中的代号](images/practice4-file.png)
+![实验文件：PowerShell 读取 practice4.txt 的实际内容](images/practice4-file.png)
 
-| 会话 | 输入指令 | 工具调用 | 模型请求次数 | 最终结果 |
-| --- | --- | --- | ---: | --- |
-| A：直接问答 | `请直接用一句话解释什么是 Git 分支。` | 无 | 1 | 回答了 Git 分支的含义 |
-| B：读取文件 | `请用 read 工具读取当前目录的 practice4.txt，并告诉我文件中的实验代号。` | `read` 一次 | 2 | 返回 `ZSY-P4-01` |
+两次会话使用相同的 `deepseek-v4-pro` 模型。A 使用启动后的空会话；A 结束后输入 `/new`，界面提示 `New session started`，再做 B。B 的提问只给文件名，未泄露实验码。
 
-### A：直接问答
+### 3.2 会话 A：直接问答
 
-在仓库根目录用 PowerShell 启动新会话。这里通过 `cmd /c` 原样保存 Node.js 的 UTF-8 错误流，避免 PowerShell 重定向时把中文写成乱码：
+**实际输入：**`请用一句话说明 Git 分支的作用，不要调用工具。`
 
-```powershell
-cmd /c 'node .\packages\coding-agent\dist\cli.js 2> "%TEMP%\p4-A-utf8.log"'
-```
-
-输入：`请直接用一句话解释什么是 Git 分支。`。回答后按 `Ctrl+D` 退出，运行：
-
-```powershell
-Get-Content "$env:TEMP\p4-A-utf8.log" -Encoding utf8 | Select-String -SimpleMatch '[P4]'
-```
-
-会话 A 的 Pi 回复：“Git 分支是一个指向某次提交的、可独立移动的引用，让你能在不影响主线的同时并行开发或试验不同的代码版本。”界面未出现工具调用，日志只有一条：
+Pi 直接回答 Git 分支可用于并行开发、试验或修复，完成后再合并回主线。界面没有出现工具调用，观察到一次：
 
 ```text
 [P4] Agent 即将请求模型
 ```
 
-因此，A 进入 **1 轮模型调用**。下图同时显示输入、回复和从该会话日志中筛出的 `[P4]` 行。
+因此，A **没有调用工具，进入 1 轮模型请求**。S5 同时显示输入、回答及这条日志。
 
-![S5：会话 A 的输入、直接回复与 1 条模型调用日志](images/S5-direct-answer-and-log.png)
+![S5：会话 A 直接回答及一次模型请求日志](images/S5-direct-answer-and-log.png)
 
-### B：读取文件
+### 3.3 会话 B：读取文件
 
-另开一个新会话，仍使用同一模型：
+**实际输入：**`请使用 read 工具读取当前仓库根目录的 practice4.txt，然后只回答文件中的实验码。不要猜测。`
 
-```powershell
-cmd /c 'node .\packages\coding-agent\dist\cli.js 2> "%TEMP%\p4-B-utf8.log"'
-```
-
-输入：`请用 read 工具读取当前目录的 practice4.txt，并告诉我文件中的实验代号。`。回答后按 `Ctrl+D` 退出，运行：
-
-```powershell
-Get-Content "$env:TEMP\p4-B-utf8.log" -Encoding utf8 | Select-String -SimpleMatch '[P4]'
-```
-
-会话 B 中，Pi 先调用 `read` 读取 `D:/pi-agent/pi-hunnu-2026/practice4.txt:1`，再回答：“文件中的实验代号是：ZSY-P4-01。”按实际出现顺序记录的日志为：
+Pi 显示 `read practice4.txt`，随后回答 `ZSY-P4-1206-01`，与文件内容一致。本次运行观察到的日志顺序如下：
 
 ```text
 [P4] Agent 即将请求模型
@@ -124,20 +126,35 @@ Get-Content "$env:TEMP\p4-B-utf8.log" -Encoding utf8 | Select-String -SimpleMatc
 [P4] Agent 即将请求模型
 ```
 
-因此，B 进入 **2 轮模型调用**，中间有 **1 条工具结果** 写入上下文。S6a 显示启动命令与只含文件名的提示词；S6b 显示 `read` 记录、最终回答以及按顺序筛出的三条日志。
+即 **2 轮模型请求、1 次 `read` 工具调用、1 条工具结果写入上下文**。S6 拍到了输入、`read` 记录、回答和后两条 `[P4]` 日志。**首条“即将请求模型”由实验时现场观察到，但终端重绘后无法回溯截图；S6 本身不能单独证明首条日志。**
 
-![S6a：会话 B 的启动命令和读取文件指令](images/S6a-read-prompt.png)
+![S6：会话 B 的 read 调用、实验码与后两条 P4 日志](images/S6-read-result-and-log.png)
 
-![S6b：read 工具、实验代号和三条 P4 日志](images/S6b-read-result-and-log.png)
+| 对比项 | A：直接问答 | B：读取文件 |
+| --- | --- | --- |
+| 是否调用工具 | 否 | 是，`read practice4.txt` |
+| 模型请求次数 | 1 次，截图可见 | 2 次，其中首次请求日志为现场观察 |
+| 工具结果入上下文日志 | 0 条 | 1 条，截图可见 |
+| 最终结果 | 回答 Git 分支的作用 | 返回文件中的 `ZSY-P4-1206-01` |
 
-**谁实际读了文件？** 远程模型给出 `read` 工具调用请求；本机 `coding-agent` 提供的 `read` 工具执行文件读取。源码 `packages/coding-agent/src/core/tools/read.ts` 的默认实现调用 `fs/promises.readFile`。`agent` 循环负责执行工具并把结果加入对话上下文。
+**谁读了文件？**远程模型先提出 `read` 工具调用；本机 `coding-agent` 提供并执行该工具。`packages/coding-agent/src/core/tools/read.ts` 中的默认操作使用 Node.js 文件系统接口读取本地文件。远程模型本身没有直接打开本机文件。
 
-**下一轮模型请求多带了什么？** B 的第二次请求在原有用户指令和模型工具调用记录之外，加入了 `read` 返回的工具结果，其中包含文件内容 `ZSY-P4-01`。`[P4] 工具结果已加入上下文` 出现在第二条“即将请求模型”之前，正好对应这一步。A 没有工具结果，因此只需一次模型调用。
+**第二次模型请求多带了什么？**`agent` 把 `read` 返回的内容作为工具结果写入 `currentContext.messages`，下一次请求通过 `ai` 将更新后的上下文交给远程模型。模型因此能够回答原本只存放在文件里的实验码。A 没有工具结果，无须这一步。
 
-下图根据 A/B 两次会话的实际记录用 Visio 绘制。横向主流程展示首次模型调用；判断菱形分出 A 的直接回答和 B 的本地 `read`、工具结果回传及第二次模型调用。[下载可编辑的 Visio 原文件](images/pi-agent-flow-horizontal.vsdx)。
+下图把 A、B 分成两块。A 沿上方一行完成一次请求；B 先沿第一行得到 `read` 调用，再沿折线回到本机读取文件，最后沿第二行把工具结果送回模型。`coding-agent` 接收指令并提供本地工具，`agent` 组织上下文与工具结果，`ai` 转发模型请求。图源可用 Visio 编辑：[下载 `.vsdx` 文件](images/pi-agent-flow-clear.vsdx)。
 
-![横向 Visio 流程图：直接回答与 read 工具调用的 A/B 分支](images/pi-agent-flow-horizontal.png)
+![Pi Agent 模型请求与 read 工具执行流程](images/pi-agent-flow-clear.png)
 
-图中的 B 分支对应本次观察：远程模型提出读取请求，本地工具读取文件，结果由 `agent` 加入上下文，再经 `ai` 发起下一次模型请求。
+## 实验结论：任务完成情况
 
-资料：[实践课 4 作业说明](https://github.com/hunnuOpenSourceSoftware2026/assignments/blob/main/practice/04-Pi-Agent-run.md)、[小组代码仓库](https://github.com/liushuchang1/pi-hunnu-2026)。
+| 作业要求 | 本次结果 |
+| --- | --- |
+| 两处 `[P4]` 插桩及源码截图 | 已完成，见 S1、S2 |
+| 重新构建、退出码 0 | 已完成，见 S3a、S3b |
+| 启动本地编译产物 | 已启动；S4 显示界面，启动命令未同屏拍到 |
+| A/B 输入、结果和日志对比 | 已完成；B 的首次请求日志为现场观察，未截到 |
+| 包含 `coding-agent`、`agent`、`ai`、远程模型的流程图 | 已完成，附 PNG 和可编辑 Visio 文件 |
+
+## 实验总结
+
+本次实验用两条日志区分了**请求模型**与**工具结果写入上下文**两个时点。直接问答只出现一轮模型请求；读取本地文件时，模型先请求工具，本机工具返回文件内容，`agent` 将结果放入上下文后再请求模型。构建和交互运行成功。额外的全仓库检查未通过；这项限制与 S4、S6 的截图缺口均已在报告中标明。
